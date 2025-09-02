@@ -6,26 +6,31 @@
         <h1 class="text-2xl font-bold">Gestion des Categories</h1>
     </div>
 
-    <div class="bg-green-500 text-center px-20 py-2 rounded mb-4">
-        <span class="text-white">Produit ajouté avec succes</span>
-    </div>
+    @if (session('success'))
+        <div class="bg-green-500 text-center px-20 py-2 rounded mb-4">
+            <span class=" text-white">{{ session('success') }}</span>
+        </div>
+    @endif
 
     <div class="flex flex-col gap-6">
         <div class="bg-white rounded-lg p-6 shadow-lg">
             <h2 class="text-lg font-semibold mb-4">Ajouter une catégorie</h2>
 
-            <form action="">
+            <form action="{{ route('categories.store') }}" method="POST">
                 @csrf
 
                 <div class="mt-4">
                     <label class="mb-2 block text-sm font-bold text-gray-700">Nom de la Catégorie</label>
                     <input type="text" name="nom"
                         class="block w-full border border-gray-300 rounded px-4 py-2 text-gray-700 focus:shadow-outline focus:outline-none">
-                    <p class="mt-2 text-red-500">Entrer le nom de la Catégorie</p>
+
+                    @error('nom')
+                        <p class="mt-2 text-red-500">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="mt-8 text-right">
-                    <button
+                    <button type="submit"
                         class="block w-full bg-indigo-500 text-white px-4 py-2 rounded font-bold hover:bg-indigo-700 transition ">
                         Creer
                     </button>
@@ -52,13 +57,22 @@
                 </thead>
 
                 <tbody>
-                    <tr>
-                        <td class="border-b border-gray-200 text-sm text-gray-600 px-6 py-4">1</td>
-                        <td class="border-b border-gray-200 text-sm text-gray-600 px-6 py-4">Ordinateur</td>
-                        <td>
-
-                        </td>
-                    </tr>
+                    @foreach ($categories as $categorie)
+                        <tr>
+                            <td class="border-b border-gray-200 text-sm text-gray-600 px-6 py-4">{{$categorie->id}}</td>
+                            <td class="border-b border-gray-200 text-sm text-gray-600 px-6 py-4">{{$categorie->nom}}</td>
+                            <td class="border-b border-gray-200 px-6 py-4 flex gap-2">
+                                {{-- <a href="" class="bg-yellow-400 text-white p-1 rounded hover:bg-yellow-600 transition">Voir</a> --}}
+                                {{-- <a href="" class="bg-blue-400 text-white p-1 rounded hover:bg-blue-600 transition">Modifier</a> --}}
+                                <form action="{{route("categories.destroy", $categorie)}}" method="post">
+                                    @csrf
+                                    @method('delete')
+                                   
+                                    <button type="submit" class="bg-red-400 text-white p-1 rounded hover:bg-red-600 transition">Supprimer</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
                 </tbody>
             </table>
         </div>
